@@ -1,0 +1,34 @@
+[Unit]
+Description=VaultTrim read-only storage and duplicate auditor
+After=local-fs.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=@ID@
+Group=@ID@
+WorkingDirectory=/usr/local/@ID@
+ExecStart=/usr/local/@ID@/bin/vaulttrim --socket /var/api/@ID@.sock --roots-file /usr/local/@ID@/depends/etc/roots.json --web-dir /usr/local/@ID@
+TimeoutStartSec=30
+TimeoutStopSec=10
+LimitNOFILE=65536
+UMask=0007
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/usr/local/@ID@
+ReadWritePaths=/var/api
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,55 @@
+#!/bin/bash
+set -eu
+case "${1:-}" in
+    configure|abort-upgrade|abort-remove|abort-deconfigure) ;;
+    *) exit 0 ;;
+esac
+umask 022
+app=@ID@
+base=/usr/local/@ID@
+conf="$base/depends/etc"
+roots="$conf/roots.json"
+unit="$base/init.d/$app.service"
+archive="$base/webui.bz2"
+
+test "$(id -u "$app")" -gt 0
+test "$(id -g "$app")" -gt 0
+test -d "$base"
+for dir in "$base/depends" "$conf" "$base/init.d" "$base/bin"; do
+    test -d "$dir" && test ! -L "$dir" || exit 1
+done
+for file in "$roots" "$unit" "$base/bin/vaulttrim" "$archive"; do
+    test -f "$file" && test ! -L "$file" && test "$(stat -c %u:%h "$file")" = 0:1 || exit 1
+done
+chown root:root "$base" "$base/depends" "$base/init.d" "$base/bin"
+chmod 0755 "$base" "$base/depends" "$base/init.d" "$base/bin"
+chown root:"$app" "$conf" "$roots"
+chmod 0750 "$conf"
+chmod 0640 "$roots"
+
+printf '%s  %s\n' @WEB_SHA@ "$archive" | sha256sum --check --status -
+for asset in @ASSETS@; do
+    file="$base/$asset"
+    test ! -L "$file"
+    if [ -e "$file" ]; then
+        test -f "$file" && test "$(stat -c %u:%h "$file")" = 0:1 || exit 1
+    fi
+done
+tar -xjf "$archive" --no-same-owner --no-same-permissions -C "$base"
+if [ ! -d /var/api ]; then
+    mkdir -p /var/api
+fi
+systemctl daemon-reload
+systemctl enable "$unit"
+systemctl start "$app.service"
+socket="/var/api/$app.sock"
+for attempt in {1..40}; do
+    if [ -S "$socket" ] && [ ! -L "$socket" ] &&
+       [ "$(stat -c %U:%G:%a "$socket")" = "$app:$app:660" ] &&
+       systemctl is-active --quiet "$app.service"; then
+        exit 0
+    fi
+    sleep 0.25
+done
+echo "VaultTrim socket unavailable. Check TOS socket permissions and the service journal." >&2
+exit 1

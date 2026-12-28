@@ -1,0 +1,13 @@
+VaultTrim 1.0.0 — Third-Party & Attribution Notices
+
+1. Generic TerraMaster TOS 7 Deb packaging structure and systemd lifecycle hook
+   conventions are adapted from FrameLedger v1.0.0
+   (https://github.com/michaelwuwar/FrameLedger/tree/v1.0.0),
+   copyright (c) 2026 michaelwuwar and FrameLedger contributors, MIT License.
+   Full terms are included in FrameLedger-LICENSE.txt.
+
+2. The compiled Linux binaries link the Go standard library and runtime under
+   the BSD-3-Clause license (https://go.dev/LICENSE), included in Go-LICENSE.txt.
+
+3. The VaultTrim 3-stage deduplication engine, storage hotspot analyzer, HTTP API,
+   and bilingual WebUI are original to VaultTrim under the MIT License.

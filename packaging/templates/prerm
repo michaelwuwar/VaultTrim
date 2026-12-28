@@ -1,0 +1,12 @@
+#!/bin/bash
+set -eu
+case "${1:-}" in
+    remove|deconfigure)
+        systemctl stop @ID@.service
+        systemctl disable @ID@.service
+        ;;
+    upgrade)
+        systemctl stop @ID@.service
+        ;;
+esac
+exit 0

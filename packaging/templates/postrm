@@ -1,0 +1,22 @@
+#!/bin/bash
+set -eu
+remove_asset() {
+    file="/usr/local/@ID@/$1"
+    if [ -f "$file" ] && [ ! -L "$file" ] && [ "$(stat -c %u:%h "$file")" = 0:1 ] &&
+       printf '%s  %s\n' "$2" "$file" | sha256sum --check --status -; then
+        rm -f -- "$file"
+    fi
+}
+case "${1:-}" in
+    remove|purge)
+@REMOVE_ASSETS@
+        sock=/var/api/@ID@.sock
+        if [ -S "$sock" ] && [ ! -L "$sock" ] && [ "$(stat -c %U:%G "$sock")" = "@ID@:@ID@" ]; then
+            rm -f -- "$sock"
+        fi
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload
+        fi
+        ;;
+esac
+exit 0

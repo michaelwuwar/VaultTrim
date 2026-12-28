@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VaultTrim · 空间洞察 — Read-Only NAS Storage &amp; Duplicate Auditor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="vaulttrim.svg" alt="VaultTrim" class="logo" />
+      <div>
+        <h1 data-i18n="title">VaultTrim · 空间洞察</h1>
+        <p data-i18n="subtitle">只读 NAS 空间热点分析与三阶段 SHA-256 精确查重</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="lang-btn" class="btn ghost">EN / 中文</button>
+      <button id="demo-btn" class="btn ghost" data-i18n="loadDemo">载入示例数据</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card bar">
+      <div class="field">
+        <label data-i18n="selectRoot">已授权共享目录</label>
+        <select id="root-select"></select>
+      </div>
+      <div class="field narrow">
+        <label data-i18n="minSize">查重最小体积 (KiB)</label>
+        <input id="min-kib" type="number" min="0" value="64" />
+      </div>
+      <div class="field narrow">
+        <label data-i18n="staleDays">陈旧大文件阈值 (天)</label>
+        <input id="stale-days" type="number" min="1" value="180" />
+      </div>
+      <div class="bar-btns">
+        <button id="scan-btn" class="btn primary" data-i18n="scanNow">开始只读扫描</button>
+        <button id="csv-btn" class="btn" disabled data-i18n="exportCsv">导出查重清单 CSV</button>
+        <button id="json-btn" class="btn" disabled data-i18n="exportJson">导出 JSON</button>
+      </div>
+    </section>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <section class="kpis">
+      <div class="kpi"><span class="k" data-i18n="kpiTotal">已扫描总容量</span><strong id="k-total">-</strong><small id="k-files">0 files</small></div>
+      <div class="kpi accent"><span class="k" data-i18n="kpiReclaim">重复可回收空间</span><strong id="k-reclaim">-</strong><small id="k-dups">0 copies</small></div>
+      <div class="kpi"><span class="k" data-i18n="kpiGroups">精确重复文件组</span><strong id="k-groups">0</strong><small>SHA-256 verified</small></div>
+      <div class="kpi"><span class="k" data-i18n="kpiStale">陈旧大文件</span><strong id="k-stale">0</strong><small id="k-mode">Read-only</small></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2 data-i18n="topFolders">目录占用排行</h2>
+        <div id="folders-list" class="bars"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="extDist">文件类型分布</h2>
+        <div id="ext-list" class="bars"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <h2 data-i18n="dupGroups">精确重复文件组（全程只读，绝不自动删除）</h2>
+        <span id="dup-meta" class="mute"></span>
+      </div>
+      <div id="dup-list" class="dup-list"></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="largeFiles">体积最大 &amp; 陈旧文件清单</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="colPath">相对路径</th>
+              <th data-i18n="colExt">类型</th>
+              <th class="num" data-i18n="colSize">大小</th>
+              <th data-i18n="colMod">修改日期</th>
+              <th class="num" data-i18n="colAge">距今天数</th>
+            </tr>
+          </thead>
+          <tbody id="large-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
